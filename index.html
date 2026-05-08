@@ -362,9 +362,11 @@
             <div><label>Nível</label><input id="level" type="number" value="1" min="1" /></div>
           </div>
 
-          <h3 style="margin-top:18px;color:var(--yellow)">Atributos: distribua 10 pontos, máximo inicial 4</h3>
+          <h3 style="margin-top:18px;color:var(--yellow)">Atributos: distribua 14 pontos, máximo inicial 4</h3>
           <div class="stat-list">
             <div class="stat-card"><label>Corpo</label><input id="corpo" type="number" value="0" min="0" max="5" oninput="updateDerived()" /></div>
+            <div class="stat-card"><label>Agilidade</label><input id="agilidade" type="number" value="0" min="0" max="5" oninput="updateDerived()" /></div>
+            <div class="stat-card"><label>Fortitude</label><input id="fortitude" type="number" value="0" min="0" max="5" oninput="updateDerived()" /></div>
             <div class="stat-card"><label>Reflexo</label><input id="reflexo" type="number" value="0" min="0" max="5" oninput="updateDerived()" /></div>
             <div class="stat-card"><label>Técnica</label><input id="tecnica" type="number" value="0" min="0" max="5" oninput="updateDerived()" /></div>
             <div class="stat-card"><label>Presença</label><input id="presenca" type="number" value="0" min="0" max="5" oninput="updateDerived()" /></div>
@@ -463,7 +465,7 @@
           <li>10 a 13: sucesso</li>
           <li>14 ou mais: sucesso crítico</li>
         </ul>
-        <p><b>Vida:</b> 10 + Corpo × 2. <b>Defesa:</b> 5 + Reflexo. <b>PE:</b> máximo padrão 5.</p>
+        <p><b>Vida:</b> 12 + Fortitude × 3 + Corpo. <b>Defesa:</b> 6 + Agilidade + metade do Reflexo arredondada para baixo. <b>PE:</b> máximo padrão 5.</p>
         <p><b>Combo em cadeia:</b> gaste 1 PE para agir após um aliado, ganhar +2 no ataque e adicionar 1d6 de dano.</p>
       </div>
     </section>
@@ -559,16 +561,18 @@
 
     function updateDerived() {
       const corpo = Number(document.getElementById('corpo').value || 0);
+      const agilidade = Number(document.getElementById('agilidade').value || 0);
+      const fortitude = Number(document.getElementById('fortitude').value || 0);
       const reflexo = Number(document.getElementById('reflexo').value || 0);
       const tecnica = Number(document.getElementById('tecnica').value || 0);
       const presenca = Number(document.getElementById('presenca').value || 0);
       const eter = Number(document.getElementById('eterStat').value || 0);
-      const total = corpo + reflexo + tecnica + presenca + eter;
-      document.getElementById('vida').value = 10 + corpo * 2;
-      document.getElementById('defesa').value = 5 + reflexo;
+      const total = corpo + agilidade + fortitude + reflexo + tecnica + presenca + eter;
+      document.getElementById('vida').value = 12 + fortitude * 3 + corpo;
+      document.getElementById('defesa').value = 6 + agilidade + Math.floor(reflexo / 2);
       const p = document.getElementById('pointsInfo');
-      p.textContent = `Pontos usados: ${total}/10`;
-      p.className = total > 10 ? 'warning' : 'ok';
+      p.textContent = `Pontos usados: ${total}/14`;
+      p.className = total > 14 ? 'warning' : 'ok';
     }
 
     document.getElementById('faceInput').addEventListener('change', function(e) {
@@ -598,6 +602,8 @@
         level: Number(document.getElementById('level').value || 1),
         stats: {
           corpo: Number(document.getElementById('corpo').value || 0),
+          agilidade: Number(document.getElementById('agilidade').value || 0),
+          fortitude: Number(document.getElementById('fortitude').value || 0),
           reflexo: Number(document.getElementById('reflexo').value || 0),
           tecnica: Number(document.getElementById('tecnica').value || 0),
           presenca: Number(document.getElementById('presenca').value || 0),
@@ -621,7 +627,7 @@
       const c = makeCharacter();
       if (!c.name || !c.player) return alert('Coloque o nome do personagem e do jogador.');
       const total = Object.values(c.stats).reduce((a,b)=>a+b,0);
-      if (total > 10) return alert('Você passou de 10 pontos de atributo.');
+      if (total > 14) return alert('Você passou de 14 pontos de atributo.');
       const chars = getChars();
       chars.push(c);
       setChars(chars);
@@ -795,6 +801,8 @@
           </div>
           <div class="stat-list">
             <div class="stat-card">Corpo<strong>${c.stats.corpo}</strong></div>
+            <div class="stat-card">Agilidade<strong>${c.stats.agilidade || 0}</strong></div>
+            <div class="stat-card">Fortitude<strong>${c.stats.fortitude || 0}</strong></div>
             <div class="stat-card">Reflexo<strong>${c.stats.reflexo}</strong></div>
             <div class="stat-card">Técnica<strong>${c.stats.tecnica}</strong></div>
             <div class="stat-card">Presença<strong>${c.stats.presenca}</strong></div>
